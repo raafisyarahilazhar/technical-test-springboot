@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Data Pribadi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; font-family: Arial, sans-serif; }
+        .card-header { background-color: transparent; border-bottom: none; font-weight: bold; font-size: 1.25rem; }
+        .search-box { background-color: #fee2e2; border: 1px solid #fca5a5; padding: 20px; border-radius: 5px; margin-bottom: 15px; }
+        .table th { background-color: #bfdbfe !important; text-align: center; vertical-align: middle; font-size: 0.9rem;}
+        .table td { font-size: 0.85rem; vertical-align: middle; }
+        .action-text { font-weight: bold; cursor: pointer; text-decoration: none; margin: 0 3px; }
+        .action-detail { color: #d97706; }
+        .action-edit { color: #2563eb; }
+        .action-delete { color: #dc2626; }
+        .action-text:hover { text-decoration: underline; }
+        
+        /* Form Styling */
+        .form-label { font-size: 0.9rem; font-weight: 500; }
+        .form-control, .form-select { border-radius: 0; border: 1px solid #000; }
+        
+        /* View Toggling */
+        #formView { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid border border-dark p-4" style="max-width: 1000px; margin: 0 auto;">
+    
+    <div class="mb-3">
+        <h4><i class="bi bi-person-badge"></i> Aplikasi Data Pribadi</h4>
+    </div>
+
+    <div id="monitoringView">
+        <div class="search-box">
+            <div class="row align-items-center mb-2">
+                <div class="col-md-2"><label class="form-label mb-0">NIK</label></div>
+                <div class="col-md-4"><input type="text" class="form-control form-control-sm"></div>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-md-2"><label class="form-label mb-0">Nama</label></div>
+                <div class="col-md-4"><input type="text" class="form-control form-control-sm"></div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mb-2">
+            <button class="btn btn-primary btn-sm px-4 me-2">Search</button>
+            <button class="btn btn-primary btn-sm px-4" id="btnAddData">Add</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>NIK</th>
+                        <th>Nama Lengkap</th>
+                        <th>Umur</th>
+                        <th>Tanggal Lahir</th>
+                        <th>Jenis Kelamin</th>
+                        <th>Alamat</th>
+                        <th>Negara</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-center">1</td>
+                        <td>3370056987450001</td>
+                        <td>Lionel Messi</td>
+                        <td class="text-center">35</td>
+                        <td>01-Jan-87</td>
+                        <td>Laki-Laki</td>
+                        <td>Jl. Achmad Yani No 89 Jakarta Pusat</td>
+                        <td>Argentina</td>
+                        <td class="text-center">
+                            <span class="action-text action-detail" onclick="showForm('detail', 'Lionel Messi')">Detail</span>
+                            <span class="action-text action-edit" onclick="showForm('edit', 'Lionel Messi')">Edit</span>
+                            <span class="action-text action-delete" onclick="showDeleteModal('Lionel Messi')">Delete</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">2</td>
+                        <td>3370056983690002</td>
+                        <td>Cristiano Ronaldo</td>
+                        <td class="text-center">37</td>
+                        <td>02-May-85</td>
+                        <td>Laki-Laki</td>
+                        <td>Jl. Achmad Yani No 78 Jakarta Pusat</td>
+                        <td>Portugal</td>
+                        <td class="text-center">
+                            <span class="action-text action-detail">Detail</span>
+                            <span class="action-text action-edit">Edit</span>
+                            <span class="action-text action-delete" onclick="showDeleteModal('Cristiano Ronaldo')">Delete</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">3</td>
+                        <td>3370056987450001</td>
+                        <td>Bambang Pamungkas</td>
+                        <td class="text-center">40</td>
+                        <td>03-Jan-84</td>
+                        <td>Laki-Laki</td>
+                        <td>Jl. Achmad Yani No 67 Jakarta Pusat</td>
+                        <td>Indonesia</td>
+                        <td class="text-center">
+                            <span class="action-text action-detail">Detail</span>
+                            <span class="action-text action-edit">Edit</span>
+                            <span class="action-text action-delete">Delete</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="formView">
+        <h6 id="formTitle" class="mb-4 font-weight-bold">Tambah Data Baru</h6>
+        
+        <form style="max-width: 400px;">
+            <div class="mb-3">
+                <label class="form-label">NIK</label>
+                <input type="number" class="form-control form-control-sm" id="inputNik" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Nama Lengkap</label>
+                <input type="text" class="form-control form-control-sm" id="inputNama" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">Jenis Kelamin</label>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="jk" id="jkLaki" value="Laki-laki" checked>
+                    <label class="form-check-label" style="font-size: 0.85rem;" for="jkLaki">Laki-laki</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="jk" id="jkPerempuan" value="Perempuan">
+                    <label class="form-check-label" style="font-size: 0.85rem;" for="jkPerempuan">Perempuan</label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tanggal Lahir</label>
+                <input type="date" class="form-control form-control-sm" id="inputTanggal">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Alamat</label>
+                <textarea class="form-control form-control-sm" id="inputAlamat" rows="3"></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Negara</label>
+                <select class="form-select form-select-sm" id="inputNegara">
+                    <option value="" selected>Pilih Negara</option>
+                    <option value="Indonesia">Indonesia</option>
+                    <option value="Argentina">Argentina</option>
+                    <option value="Portugal">Portugal</option>
+                    <option value="Rusia">Rusia</option>
+                    <option value="Malaysia">Malaysia</option>
+                </select>
+            </div>
+
+            <div>
+                <button type="button" class="btn btn-primary btn-sm px-4" id="btnSave">Simpan</button>
+                <button type="button" class="btn btn-secondary btn-sm px-4" id="btnBack">Kembali</button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-dark" style="border-radius: 0;">
+      <div class="modal-body text-center p-4">
+        <p class="mb-4">Anda yakin menghapus data <span id="deleteNameTarget" class="fw-bold"></span> ?</p>
+        <button type="button" class="btn btn-primary btn-sm px-4" data-bs-dismiss="modal">OK</button>
+        <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const API_URL = 'http://localhost:8080/api/data-pribadi';
+    let currentMode = '';
+    let currentNik = null;
+
+    $(document).ready(function() {
+        loadData(); // Memuat data dari database saat halaman pertama kali dibuka
+
+        // Tombol Add diklik
+        $('#btnAddData').click(function() {
+            showForm('add');
+        });
+
+        // Tombol Kembali diklik
+        $('#btnBack').click(function() {
+            $('#formView').hide();
+            $('#monitoringView').show();
+        });
+
+        // Tombol Search diklik
+        $('.search-box').next('.d-flex').find('button:first').click(function() {
+            let searchNik = $('.search-box input').eq(0).val();
+            let searchNama = $('.search-box input').eq(1).val();
+            loadData(searchNik, searchNama);
+        });
+
+        // Tombol Simpan diklik
+        $('#btnSave').click(function() {
+            saveData();
+        });
+    });
+
+    // --- FUNGSI MENGAMBIL DATA (GET) ---
+    function loadData(nik = '', nama = '') {
+        let queryParams = [];
+        if (nik) queryParams.push('nik=' + nik);
+        if (nama) queryParams.push('nama=' + nama);
+        let queryString = queryParams.length > 0 ? '?' + queryParams.join('&') : '';
+
+        $.ajax({
+            url: API_URL + queryString,
+            method: 'GET',
+            success: function(response) {
+                let tbody = $('table tbody');
+                tbody.empty(); // Kosongkan tabel HTML
+                
+                if(response.length === 0) {
+                    tbody.append('<tr><td colspan="9" class="text-center">Data tidak ditemukan</td></tr>');
+                    return;
+                }
+
+                response.forEach((item, index) => {
+                    // Format Tanggal untuk tampilan tabel (contoh: 01-Jan-87)
+                    let dateObj = new Date(item.tanggalLahir);
+                    let monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                    let day = String(dateObj.getDate()).padStart(2, '0');
+                    let month = monthNames[dateObj.getMonth()];
+                    let year = String(dateObj.getFullYear()).slice(-2);
+                    let formattedDate = `${day}-${month}-${year}`;
+
+                    let row = `<tr>
+                        <td class="text-center">${index + 1}</td>
+                        <td>${item.nik}</td>
+                        <td>${item.namaLengkap}</td>
+                        <td class="text-center">${hitungUmur(item.tanggalLahir)}</td>
+                        <td>${formattedDate}</td>
+                        <td>${item.jenisKelamin}</td>
+                        <td>${item.alamat}</td>
+                        <td>${item.negara}</td>
+                        <td class="text-center">
+                            <span class="action-text action-detail" onclick="showForm('detail', ${item.nik})">Detail</span>
+                            <span class="action-text action-edit" onclick="showForm('edit', ${item.nik})">Edit</span>
+                            <span class="action-text action-delete" onclick="showDeleteModal(${item.nik}, '${item.namaLengkap}')">Delete</span>
+                        </td>
+                    </tr>`;
+                    tbody.append(row);
+                });
+            },
+            error: function(err) {
+                console.error("Error mengambil data:", err);
+                alert("Gagal terhubung ke API Spring Boot. Pastikan server berjalan!");
+            }
+        });
+    }
+
+    // --- FUNGSI MENGHITUNG UMUR OTOMATIS ---
+    function hitungUmur(tanggalLahir) {
+        if(!tanggalLahir) return 0;
+        let today = new Date();
+        let birthDate = new Date(tanggalLahir);
+        let age = today.getFullYear() - birthDate.getFullYear();
+        let m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+        return age;
+    }
+
+    // --- FUNGSI MENAMPILKAN FORM (GET BY NIK) ---
+    function showForm(mode, nik = null) {
+        currentMode = mode;
+        currentNik = nik;
+
+        $('#monitoringView').hide();
+        $('#formView').show();
+        
+        let inputs = $('#formView input, #formView textarea, #formView select');
+        
+        if (mode === 'add') {
+            $('#formTitle').text('Tambah Data Baru');
+            $('#btnSave').text('Simpan').show();
+            
+            inputs.prop('disabled', false); // Aktifkan kembali semua input
+            
+            // KOSONGKAN TEKS & DROPDOWN SAJA (JANGAN SENTUH RADIO BUTTON)
+            $('#formView input[type="text"], #formView input[type="number"], #formView input[type="date"], #formView textarea').val('');
+            
+            $('#inputNik').prop('disabled', false); // NIK bisa diisi
+            $('#jkLaki').prop('checked', true); // Kembalikan default radio
+            $('#inputNegara').val('');
+        }
+        else {
+            if(mode === 'edit') {
+                $('#formTitle').text('Edit Data Pribadi');
+                $('#btnSave').text('Ubah').show();
+                inputs.prop('disabled', false);
+                $('#inputNik').prop('disabled', true); // NIK sebagai PK tidak boleh diubah
+            } else {
+                $('#formTitle').text('Detail Data Pribadi');
+                $('#btnSave').hide();
+                inputs.prop('disabled', true);
+            }
+
+            // Panggil API untuk mengambil detail data
+            $.ajax({
+                url: API_URL + '/' + nik,
+                method: 'GET',
+                success: function(data) {
+                    $('#inputNik').val(data.nik);
+                    $('#inputNama').val(data.namaLengkap);
+                    if(data.jenisKelamin === 'Laki-laki') $('#jkLaki').prop('checked', true);
+                    else $('#jkPerempuan').prop('checked', true);
+                    $('#inputTanggal').val(data.tanggalLahir);
+                    $('#inputAlamat').val(data.alamat);
+                    $('#inputNegara').val(data.negara);
+                }
+            });
+        }
+    }
+
+    // --- FUNGSI MENYIMPAN DATA (POST / PUT) ---
+    function saveData() {
+        if(!$('#inputNik').val() || !$('#inputNama').val() || !$('#inputTanggal').val() || !$('#inputNegara').val()) {
+            alert("Harap lengkapi NIK, Nama, Tanggal Lahir, dan Negara!");
+            return;
+        }
+
+        let payload = {
+            nik: $('#inputNik').val(),
+            namaLengkap: $('#inputNama').val(),
+            jenisKelamin: $('input[name="jk"]:checked').val(),
+            tanggalLahir: $('#inputTanggal').val(),
+            alamat: $('#inputAlamat').val(),
+            negara: $('#inputNegara').val()
+        };
+
+        let method = currentMode === 'add' ? 'POST' : 'PUT';
+        let url = currentMode === 'add' ? API_URL : API_URL + '/' + currentNik;
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(payload),
+            success: function() {
+                alert(currentMode === 'add' ? 'Data berhasil ditambahkan!' : 'Data berhasil diubah!');
+                $('#formView').hide();
+                $('#monitoringView').show();
+                loadData(); // Refresh tabel setelah simpan
+            },
+            error: function(err) {
+                console.error("Error menyimpan data:", err);
+                alert("Gagal menyimpan data. NIK mungkin sudah ada.");
+            }
+        });
+    }
+
+    // --- FUNGSI MENGHAPUS DATA (DELETE) ---
+    function showDeleteModal(nik, nama) {
+        $('#deleteNameTarget').text(nama);
+        
+        // Atur agar tombol OK di Modal menembak API Delete
+        $('#deleteModal .btn-primary').off('click').on('click', function() {
+            $.ajax({
+                url: API_URL + '/' + nik,
+                method: 'DELETE',
+                success: function() {
+                    loadData(); // Refresh tabel setelah hapus
+                },
+                error: function(err) {
+                    console.error("Error menghapus data:", err);
+                    alert("Gagal menghapus data.");
+                }
+            });
+        });
+
+        var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        deleteModal.show();
+    }
+</script>
+
+</body>
+</html>
